@@ -11,6 +11,7 @@ magpie 的 Trae（Trae CN / Trae Global）供应商插件变更记录。
 - 自检与体检改为校验不得设置 `magpie.icon`，仓库结构测试同步更新；兼容性测试新增清单回归断言，确认 `magpie` 中没有 `icon`，且 `maxConcurrency` 仍为 3。
 - `package.json` 的版本号更新为 `0.2.93-nas.20261226-r2`。
 - 公开展示与文档：补充 `magpie.summary` 中英文摘要与 `opencode-auth` 关键词；把 README 重写为面向公开用户的介绍，并修正版本/请求头说明、重试与签到语义、v5 失败行为及回显归一的适用条件；新增「本地客户端读取与隐私」说明；新增 `THIRD_PARTY_NOTICES.md` 记录所参考或改写的 MIT 开源项目及其许可全文；整理 CHANGELOG、NOTICE、PROVENANCE、AGENTS、协议与错误码文档。
+- 目录展示图标：`assets/trae-icon.png` 加入官方 Trae 应用图标（512×512），`registry-entry.json` 的 `icon` 指向它，供 magpie-eggs 等插件目录显示；`package.json` 仍不设置 `magpie.icon`，magpie 运行时图标不变。
 
 **影响**
 

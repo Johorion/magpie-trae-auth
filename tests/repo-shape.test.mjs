@@ -38,9 +38,12 @@ test("docs: standalone plugin wording, install addresses, options and quota sect
 })
 
 test("repository files: LICENSE, NOTICE, PROVENANCE, third-party notices, ERROR-CODES, AGENTS, docs, scripts, tests, icon, upstream README", () => {
-  for (const f of ["LICENSE", "NOTICE.md", "PROVENANCE.md", "THIRD_PARTY_NOTICES.md", "ERROR-CODES.md", "AGENTS.md", "CHANGELOG.md", "README.md", "README.upstream.md", "registry-entry.json", "assets/icon.svg", "docs/protocol.md", "scripts/check.mjs", "scripts/doctor.mjs", "scripts/probe-live.mjs"]) {
+  for (const f of ["LICENSE", "NOTICE.md", "PROVENANCE.md", "THIRD_PARTY_NOTICES.md", "ERROR-CODES.md", "AGENTS.md", "CHANGELOG.md", "README.md", "README.upstream.md", "registry-entry.json", "assets/icon.svg", "assets/trae-icon.png", "docs/protocol.md", "scripts/check.mjs", "scripts/doctor.mjs", "scripts/probe-live.mjs"]) {
     assert.ok(existsSync(path.join(ROOT, f)), f)
   }
+  const reg = JSON.parse(read("registry-entry.json"))
+  assert.equal(reg.icon, "assets/trae-icon.png")
+  assert.equal(pkg.magpie?.icon, undefined)
   for (const f of ["index.mjs", "agentv3.mjs", "agentv5.mjs", "opencode.mjs", "opencode2.mjs", "README.upstream.md", "THIRD_PARTY_NOTICES.md"]) assert.ok(pkg.files?.includes(f), `files ${f}`)
   for (const d of ["assets", "docs", "scripts", "tests"]) assert.ok(pkg.files?.includes(d), `files ${d}`)
 })

@@ -1,6 +1,7 @@
 {
   "package": "magpie-trae-auth",
   "name": "Trae",
+  "icon": "assets/trae-icon.png",
   "providers": [
     "trae-cn",
     "trae-global"

@@ -24,3 +24,5 @@
 ## 声明
 
 本插件为非官方社区项目，与 Trae / ByteDance 没有隶属或合作关系。Trae 的协议、端点与业务码可能随官方客户端更新而变化。插件不保存账号密码，登录令牌仅由 magpie 的凭据存储管理。为对齐 Trae CN 每日签到的设备，插件会在本机**只读**查找已登录的 Trae CN 客户端配置（`User/globalStorage/storage.json`），解析其中的登录信封以取得 `userId` 与对应 `deviceId`；不保存、不使用、不上传客户端 token，不写回客户端文件，读取失败时回退插件自有设备。详见 README 的「本地客户端读取与隐私」。
+
+`assets/trae-icon.png` 为 Trae 官方应用图标（512×512，取自 Trae 官方公开应用图标，与 trae.cn / trae.ai 当前 favicon 标识一致），仅通过 `registry-entry.json` 的 `icon` 字段用于插件目录展示，以表明本插件接入的是 Trae 服务；不设置 `package.json` 的 `magpie.icon`，不影响 magpie 运行时图标。该图标的相关权利归其权利人所有。

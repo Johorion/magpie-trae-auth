@@ -27,7 +27,7 @@ if (pkg.magpie && "icon" in pkg.magpie) fail("magpie.icon 应移除：运行时�
 for (const s of ["test", "check", "doctor", "probe"]) if (!pkg.scripts?.[s]) fail(`缺 scripts.${s}`)
 
 const mustFiles = [
-  "index.mjs", "agentv3.mjs", "agentv5.mjs", "opencode.mjs", "opencode2.mjs", "assets/icon.svg", "docs/protocol.md",
+  "index.mjs", "agentv3.mjs", "agentv5.mjs", "opencode.mjs", "opencode2.mjs", "assets/icon.svg", "assets/trae-icon.png", "docs/protocol.md",
   "scripts/check.mjs", "scripts/doctor.mjs", "scripts/probe-live.mjs", "tests", "README.md", "README.upstream.md",
   "CHANGELOG.md", "NOTICE.md", "PROVENANCE.md", "ERROR-CODES.md", "AGENTS.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "registry-entry.json",
 ]
@@ -42,6 +42,7 @@ const reg = JSON.parse(read("registry-entry.json"))
 if (reg.package !== pkg.name) fail("registry-entry.package 与 package.json 不一致")
 if (JSON.stringify(reg.providers) !== JSON.stringify(["trae-cn", "trae-global"])) fail("registry-entry.providers 不对")
 if (!reg.summary?.zh || !reg.summary?.en) fail("registry-entry 缺 summary.zh/en")
+if (reg.icon !== "assets/trae-icon.png" || !exists(reg.icon)) fail("registry-entry.icon 应指向存在的 assets/trae-icon.png")
 
 // README: local logo, timeless (no dates / no test counts), mentions the 22 public ids
 const readme = read("README.md")
