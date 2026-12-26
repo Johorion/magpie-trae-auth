@@ -1,4 +1,13 @@
 node_modules/
+logs/
 *.log
+*.tmp
+*.temp
+.cache/
+coverage/
+.env
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
+desktop.ini

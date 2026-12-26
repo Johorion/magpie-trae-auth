@@ -10,7 +10,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..")
 const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"))
 const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8")
 
-test("package.json: NAS package name, upgrade version, author, engines, repository", () => {
+test("package.json: package name, version, author, engines, repository", () => {
   assert.equal(pkg.name, "magpie-trae-auth")
   assert.match(pkg.version, /^0\.2\.93-nas\.\d{8}-r\d+$/)
   assert.equal(pkg.type, "module")
@@ -20,7 +20,7 @@ test("package.json: NAS package name, upgrade version, author, engines, reposito
   assert.match(pkg.repository?.url ?? "", /Johorion\/magpie-trae-auth/)
   assert.equal(pkg.magpie?.name, "Trae")
   assert.equal(pkg.magpie?.maxConcurrency, 3)
-  assert.equal(pkg.magpie?.icon, undefined, "magpie.icon 不再设置：沿用 NAS 0.2.71 原来的插件图标")
+  assert.equal(pkg.magpie?.icon, undefined, "magpie.icon 不再设置：运行时沿用 magpie 默认插件图标")
   for (const s of ["test", "check", "doctor", "probe"]) assert.ok(pkg.scripts?.[s], `scripts.${s}`)
 })
 
@@ -37,11 +37,11 @@ test("docs: standalone plugin wording, install addresses, options and quota sect
   }
 })
 
-test("repository files: LICENSE, NOTICE, PROVENANCE, ERROR-CODES, AGENTS, docs, scripts, tests, icon, upstream README", () => {
-  for (const f of ["LICENSE", "NOTICE.md", "PROVENANCE.md", "ERROR-CODES.md", "AGENTS.md", "CHANGELOG.md", "README.md", "README.upstream.md", "registry-entry.json", "assets/icon.svg", "docs/protocol.md", "scripts/check.mjs", "scripts/doctor.mjs", "scripts/probe-live.mjs"]) {
+test("repository files: LICENSE, NOTICE, PROVENANCE, third-party notices, ERROR-CODES, AGENTS, docs, scripts, tests, icon, upstream README", () => {
+  for (const f of ["LICENSE", "NOTICE.md", "PROVENANCE.md", "THIRD_PARTY_NOTICES.md", "ERROR-CODES.md", "AGENTS.md", "CHANGELOG.md", "README.md", "README.upstream.md", "registry-entry.json", "assets/icon.svg", "docs/protocol.md", "scripts/check.mjs", "scripts/doctor.mjs", "scripts/probe-live.mjs"]) {
     assert.ok(existsSync(path.join(ROOT, f)), f)
   }
-  for (const f of ["index.mjs", "agentv3.mjs", "agentv5.mjs", "opencode.mjs", "opencode2.mjs", "README.upstream.md"]) assert.ok(pkg.files?.includes(f), `files ${f}`)
+  for (const f of ["index.mjs", "agentv3.mjs", "agentv5.mjs", "opencode.mjs", "opencode2.mjs", "README.upstream.md", "THIRD_PARTY_NOTICES.md"]) assert.ok(pkg.files?.includes(f), `files ${f}`)
   for (const d of ["assets", "docs", "scripts", "tests"]) assert.ok(pkg.files?.includes(d), `files ${d}`)
 })
 

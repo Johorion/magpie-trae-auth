@@ -23,13 +23,13 @@ if (pkg.type !== "module") fail("type 必须是 module")
 if (pkg.author !== "Zey0829") fail(`author=${pkg.author}`)
 if (!pkg.repository?.url?.includes("Johorion/magpie-trae-auth")) fail("repository 不指向本仓库")
 if (pkg.magpie?.name !== "Trae") fail(`magpie.name=${pkg.magpie?.name}`)
-if (pkg.magpie && "icon" in pkg.magpie) fail("magpie.icon 应移除：插件图标沿用 NAS 0.2.71 原来的默认图标")
+if (pkg.magpie && "icon" in pkg.magpie) fail("magpie.icon 应移除：运行时沿用 magpie 默认插件图标")
 for (const s of ["test", "check", "doctor", "probe"]) if (!pkg.scripts?.[s]) fail(`缺 scripts.${s}`)
 
 const mustFiles = [
   "index.mjs", "agentv3.mjs", "agentv5.mjs", "opencode.mjs", "opencode2.mjs", "assets/icon.svg", "docs/protocol.md",
   "scripts/check.mjs", "scripts/doctor.mjs", "scripts/probe-live.mjs", "tests", "README.md", "README.upstream.md",
-  "CHANGELOG.md", "NOTICE.md", "PROVENANCE.md", "ERROR-CODES.md", "AGENTS.md", "LICENSE", "registry-entry.json",
+  "CHANGELOG.md", "NOTICE.md", "PROVENANCE.md", "ERROR-CODES.md", "AGENTS.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "registry-entry.json",
 ]
 for (const f of mustFiles) {
   if (!exists(f)) fail(`仓库缺文件 ${f}`)

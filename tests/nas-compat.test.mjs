@@ -1,5 +1,5 @@
-// NAS upgrade build: the sign-in surface stays the NAS 0.2.71 one, while the
-// NAS anti-risk-control header patch is kept on top of the 0.2.93-local.r1
+// Compatibility surface: the sign-in flow and anti-risk-control header set
+// stay on the verified 0.2.71 baseline on top of the 0.2.93-local.r1 chat
 // code. Offline only: reads files, builds objects, never opens a socket.
 import test from "node:test"
 import assert from "node:assert/strict"
@@ -14,7 +14,7 @@ const source = readFileSync(path.join(ROOT, "index.mjs"), "utf8")
 const cn = _internal.SITES["trae-cn"]
 const globalSite = _internal.SITES["trae-global"]
 
-test("sign-in device shape is the NAS 0.2.71 one: CN 16 digits + 32 hex, Global 19 + 32 hex", () => {
+test("sign-in device shape stays on the 0.2.71 baseline: CN 16 digits + 32 hex, Global 19 + 32 hex", () => {
   for (let i = 0; i < 20; i++) {
     const d = _internal.newDevice(cn)
     assert.match(d.deviceId, /^\d{16}$/)
@@ -43,7 +43,7 @@ test("chatDevice derives the 15/64 chat shape for Trae CN only, deterministicall
   assert.equal(_internal.chatDevice(a, globalSite), a)
 })
 
-test("auth methods stay NAS 0.2.71: two browser sign-ins, no file import hook, no uid merge rule", async () => {
+test("auth methods stay on the 0.2.71 baseline: two browser sign-ins, no file import hook, no uid merge rule", async () => {
   const cnHooks = await TraeCNAuthPlugin({ client: {} })
   const gHooks = await TraeGlobalAuthPlugin({ client: {} })
   assert.deepEqual(cnHooks.auth.methods.map((m) => m.label), ["Trae CN account (browser)", "Trae CN enterprise account (browser)"])
@@ -60,7 +60,7 @@ test("auth methods stay NAS 0.2.71: two browser sign-ins, no file import hook, n
   }
 })
 
-test("authorization parameters and IDE identity stay the NAS values", () => {
+test("authorization parameters and IDE identity stay on the verified baseline values", () => {
   assert.match(source, /\n\s*auth_from: "solo",/)
   assert.equal(source.includes('enterprise ? "trae" : "solo"'), false)
   assert.equal(cn.ideVersion, "3.4.32")
@@ -69,7 +69,7 @@ test("authorization parameters and IDE identity stay the NAS values", () => {
   assert.equal(cn.deviceExchange.as[1].version, "3.4.32")
 })
 
-test("ideHeaders carries the NAS anti-risk-control patch", () => {
+test("ideHeaders carries the anti-risk-control header set and the per-channel client versions", () => {
   const a = { uid: "1234567890", deviceId: "1234567890123456", machineId: "ab".repeat(16), token: "jwt-test" }
   const h = _internal.ideHeaders(a, cn, { Accept: "text/event-stream" })
   const seed = createHash("sha256").update(String(a.deviceId || a.uid || a.machineId || "")).digest()
@@ -85,6 +85,10 @@ test("ideHeaders carries the NAS anti-risk-control patch", () => {
   assert.equal(h["X-Device-Brand"], enc(_internal.cleanModel(cn.brand)))
   assert.equal(h["X-Device-Type"], "Windows")
   assert.equal(h["X-Os-Version"], "10.0.22631")
+  assert.equal(h["x-app-version"], "0.1.69")
+  assert.equal(h["x-app-version-code"], "20260917")
+  assert.equal(h["x-ide-version"], "0.1.69")
+  assert.equal(h["x-ide-version-code"], "20260917")
   assert.equal(h["x-device-cpu"], undefined)
   assert.equal(h["x-os-version"], undefined)
   assert.equal(h["x-device-id"], undefined)
@@ -95,16 +99,21 @@ test("ideHeaders carries the NAS anti-risk-control patch", () => {
   assert.equal(again["X-Os-Version"], h["X-Os-Version"])
   const ide = _internal.ideHeaders(a, cn, {}, cn.ideClient)
   assert.equal(ide["x-app-version"], cn.ideClient.version)
+  assert.equal(ide["x-app-version"], "3.4.30")
+  assert.equal(ide["x-app-version-code"], "20261201")
+  const global = _internal.ideHeaders(a, globalSite)
+  assert.equal(global["x-app-version"], "0.1.69")
+  assert.equal(global["x-app-version-code"], "20260917")
 })
 
-test("encDevice / cleanModel match the NAS helpers", () => {
+test("encDevice / cleanModel match the verified encoding helpers", () => {
   assert.equal(_internal.encDevice("Windows 10"), "Windows%2010")
   assert.equal(_internal.encDevice(undefined), "")
   assert.equal(_internal.cleanModel("ASUS\x00 TUF\n\x7fGaming"), "ASUS TUFGaming")
   assert.equal(_internal.encDevice(_internal.cleanModel(cn.brand)), encodeURIComponent(cn.brand))
 })
 
-test("plugin manifest restores the NAS original icon: no magpie.icon override", () => {
+test("plugin manifest keeps the default icon: no magpie.icon override", () => {
   const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"))
   assert.equal("icon" in (pkg.magpie ?? {}), false)
   assert.equal(pkg.magpie?.icon, undefined)

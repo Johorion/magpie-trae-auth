@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Dry-run by default: prints the target and exits 0 without any network call.
-// --live: GET http://127.0.0.1:3426/v1/models only (never 3425) and check the
+// --live: GET http://127.0.0.1:3426/v1/models on the local proxy and check the
 // trae-cn entries (clean public ids, context <= 1,000,000, K tag where expected).
 
 const BASE = "http://127.0.0.1:3426"
@@ -11,19 +11,19 @@ if (!live) {
   console.log(JSON.stringify({
     dryRun: true,
     target,
-    note: "dry-run：默认不联网；加 --live 才读 3426 shim 的 /v1/models（只允许 3426，禁止直连 3425）",
+    note: "dry-run：默认不联网；加 --live 才 GET 本机 127.0.0.1:3426 的 /v1/models（仅本地回环地址）",
   }, null, 2))
   process.exit(0)
 }
 
 if (!target.startsWith("http://127.0.0.1:3426/")) {
-  console.error("只允许访问 3426 shim")
+  console.error("只允许访问本机 127.0.0.1:3426")
   process.exit(2)
 }
 
 let res
 try {
-  res = await fetch(target, { signal: AbortSignal.timeout(15_000) })
+  res = await fetch(target, { redirect: "error", signal: AbortSignal.timeout(15_000) })
 } catch (e) {
   console.log(JSON.stringify({ ok: false, target, error: String(e?.message ?? e).slice(0, 160) }))
   process.exit(1)

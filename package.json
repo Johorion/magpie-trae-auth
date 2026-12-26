@@ -1,7 +1,7 @@
 {
   "name": "magpie-trae-auth",
   "version": "0.2.93-nas.20261226-r2",
-  "description": "Trae CN (trae.cn) and Trae Global (trae.ai) provider plugin for magpie — browser sign-in with risk-control-aligned device headers, 22-model public table with clean ids, 1M/K context limits and normalized echo, 4011 fallback via agent task and v5 generate, retries and stream timeouts.",
+  "description": "Unofficial community provider plugin for magpie / OpenCode: browser sign-in for Trae CN (trae.cn) and Trae Global (trae.ai), a 22-model public catalog for Trae CN with clean ids, 1M/K context labels and normalized model echo, 4011 fallback via the agent task and v5 generate channels, plus retries and stream timeouts.",
   "type": "module",
   "main": "./opencode.mjs",
   "exports": {
@@ -25,10 +25,12 @@
     "ERROR-CODES.md",
     "AGENTS.md",
     "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
     "registry-entry.json"
   ],
   "keywords": [
     "opencode",
+    "opencode-auth",
     "opencode-plugin",
     "magpie",
     "magpie-plugin",
@@ -41,7 +43,11 @@
   "license": "MIT",
   "magpie": {
     "name": "Trae",
-    "maxConcurrency": 3
+    "maxConcurrency": 3,
+    "summary": {
+      "zh": "把 Trae CN 与 Trae Global 接入 magpie / OpenCode 的社区维护非官方供应商插件：浏览器登录、Trae CN 22 条公开模型、1M/K 上下文、回显归一、4011 回退与额度签到。",
+      "en": "Unofficial community provider plugin for magpie / OpenCode: browser sign-in for Trae CN and Trae Global, a 22-model public catalog for Trae CN with 1M/K context labels and normalized echo, 4011 fallback, quota and check-in cards."
+    }
   },
   "author": "Zey0829",
   "engines": {

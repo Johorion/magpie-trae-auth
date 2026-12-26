@@ -12,7 +12,7 @@ const mod = await import(pathToFileURL(path.join(ROOT, "index.mjs")).href)
 const issues = []
 const nodeMajor = Number(process.versions.node.split(".")[0])
 if (nodeMajor < 22) issues.push(`Node ${process.versions.node} 低于要求（>=22）`)
-if (pkg.magpie && "icon" in pkg.magpie) issues.push("magpie.icon 已设置：运行时不会沿用 NAS 原插件图标")
+if (pkg.magpie && "icon" in pkg.magpie) issues.push("magpie.icon 已设置：运行时不会沿用 magpie 默认插件图标")
 if (!existsSync(path.join(ROOT, "assets/icon.svg"))) issues.push("缺 assets/icon.svg")
 if (!existsSync(path.join(ROOT, "README.upstream.md"))) issues.push("缺 README.upstream.md")
 const index = readFileSync(path.join(ROOT, "index.mjs"), "utf8")
