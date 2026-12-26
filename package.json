@@ -1,0 +1,64 @@
+{
+  "name": "magpie-trae-auth",
+  "version": "0.2.93-nas.20261226-r2",
+  "description": "Trae CN (trae.cn) and Trae Global (trae.ai) provider plugin for magpie — browser sign-in with risk-control-aligned device headers, 22-model public table with clean ids, 1M/K context limits and normalized echo, 4011 fallback via agent task and v5 generate, retries and stream timeouts.",
+  "type": "module",
+  "main": "./opencode.mjs",
+  "exports": {
+    ".": "./opencode2.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "agentv3.mjs",
+    "agentv5.mjs",
+    "opencode.mjs",
+    "opencode2.mjs",
+    "assets",
+    "docs",
+    "scripts",
+    "tests",
+    "README.md",
+    "README.upstream.md",
+    "CHANGELOG.md",
+    "NOTICE.md",
+    "PROVENANCE.md",
+    "ERROR-CODES.md",
+    "AGENTS.md",
+    "LICENSE",
+    "registry-entry.json"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "magpie",
+    "magpie-plugin",
+    "provider",
+    "trae",
+    "trae-cn",
+    "trae-global",
+    "bytedance"
+  ],
+  "license": "MIT",
+  "magpie": {
+    "name": "Trae",
+    "maxConcurrency": 3
+  },
+  "author": "Zey0829",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "check": "node scripts/check.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "probe": "node scripts/probe-live.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Johorion/magpie-trae-auth.git"
+  },
+  "homepage": "https://github.com/Johorion/magpie-trae-auth#readme",
+  "bugs": {
+    "url": "https://github.com/Johorion/magpie-trae-auth/issues"
+  }
+}

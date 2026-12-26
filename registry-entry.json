@@ -1,0 +1,12 @@
+{
+  "package": "magpie-trae-auth",
+  "name": "Trae",
+  "providers": [
+    "trae-cn",
+    "trae-global"
+  ],
+  "summary": {
+    "en": "Trae CN and Trae Global for magpie: Trae's own browser sign-in, a slim 22-model public table for Trae CN with clean ids and 1M/K context limits, normalized model echo, and automatic 4011 fallback to the agent task and v5 generate channels.",
+    "zh": "Trae CN 与 Trae Global 接进 magpie：Trae 自己的浏览器登录，Trae CN 精简 22 个公开模型（干净 id、1M/K 上下文徽章、回显归一），4011 时自动切换 agent 任务与 v5 generate 双通道兜底。"
+  }
+}
