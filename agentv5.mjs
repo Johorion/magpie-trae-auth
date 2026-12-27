@@ -296,6 +296,11 @@ async function* v5PartsInner(events, tools, { tokensOf, callId, offered, seen, c
   let text = false
   let contextId = ""
   const historyIds = []
+  // the names the upstream turn's metadata says it may call: its own tools and
+  // the request's mounted MCP tools. null until a metadata event names them.
+  let allowedTools = null
+  const expectedTools = new Set()
+  for (const [label, orig] of Object.entries(fullToOrig)) if (declared.has(orig)) expectedTools.add(label)
   for await (const { event, data } of events) {
     if (data === "[DONE]") {
       seen?.add("DONE")
@@ -369,8 +374,18 @@ async function* v5PartsInner(events, tools, { tokensOf, callId, offered, seen, c
       if (typeof h.history_id === "string" && h.history_id && !historyIds.includes(h.history_id)) historyIds.push(h.history_id)
       continue
     }
-    // metadata, tool_schema_snapshot, context_usage, timing_cost, agent_status
-    // and the rest are bookkeeping
+    if (ev === "metadata") {
+      // allowed_tool_names / allowed_deferred_tool_names are the tools the
+      // cloud agent actually mounted for this turn. On some models (e.g.
+      // deepseek-v4.1-flash-1214, qwen3.8-flash as solo_agent) the request's
+      // capabilities are not mounted at all: only Trae's own ToolSearch is
+      // listed, and the model can only keep calling that loader.
+      const lists = [d.allowed_tool_names, d.allowed_deferred_tool_names].filter(Array.isArray)
+      if (lists.length) allowedTools = new Set(lists.flat().map(String))
+      continue
+    }
+    // tool_schema_snapshot, context_usage, timing_cost, agent_status and the
+    // rest are bookkeeping
   }
   if (!done) {
     yield { error: "Trae's v5 channel ended before its turn did", code: null }
@@ -409,6 +424,13 @@ async function* v5PartsInner(events, tools, { tokensOf, callId, offered, seen, c
     calls.length > 0 &&
     calls.every((c) => V5_LOADERS.has(c.name) && !declared.has(c.name))
   if (loaderOnly) {
+    if (allowedTools && ![...expectedTools].some((n) => allowedTools.has(n))) {
+      // the turn never had the request's tools: asking the same context on
+      // with a tool_result only makes the model call the loader again
+      const shown = [...allowedTools].join(", ") || "none"
+      yield { error: `Trae's v5 channel did not mount the request's tools (upstream allowed: ${shown}); ${[...declared].join(", ") || "no declared tool"} cannot be called on this channel`, code: null }
+      return
+    }
     const more = continuation && hops > 0 && contextId && historyIds.length
       ? await continuation({ contextId, historyIds, loaders: calls.map((c) => ({ id: c.id, toolName: c.name })), hops })
       : null

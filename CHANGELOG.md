@@ -2,6 +2,38 @@
 
 magpie 的 Trae（Trae CN / Trae Global）供应商插件变更记录。
 
+## 0.2.93-nas.20261227-r2 — Trae CN 对话改走官方 3.4.44 的 v5 bridge，带工具可用
+
+**修复**
+
+- 新增 `v5bridge.mjs` 与 `v5template.json`（取自 `magpie-community/plugins` `packages/trae` 0.2.98，MIT）：Trae CN 对话按官方 3.4.44（20261222）客户端抓包格式走 `POST api5-normal.mchost.guru/api/agent/v5/generate` —— AES-256-GCM 密封体（`x-request-pin`/`x-requested-at`）、3.4.44/20261222 版本头、官方 `run_context` 完整模板；工具回路 `ToolSearch` → 返回客户端工具 schema 文本 → `DeferExecuteTool` → 映射回声明的工具调用。
+- `index.mjs`：去掉旧的 `agentv5.mjs` 通道（明文 JSON、3.4.38 头、capabilities 只发三项）与 `onV5`/`V5_HOLD`；对话循环换成 0.2.98 的 v5 主路径：trae-cn 且模型列表含 `solo_agent` 时先试 `solo_agent`，v5 报 500 `5900000` 换下一个 function，404 回退 v3 `llm_utils_chat`，并保留本仓库的 `traeEchoPublic` 回显归一。原 `0.2.93-nas.20261227-r1` 的 metadata 挂载检查只留在旧 `agentv5.mjs`（不再被加载）。
+- 保留本仓库原有登录面（仅两个浏览器登录、16/32 设备、`auth_from=solo`）与 `ideHeaders` 抗风控请求头，未跟随 0.2.98 改登录/请求头。
+
+**实测（2026-12-27 17:10 CST，本机 Node 直连真实接口）**
+
+- 账号 `trae-cn#x93apb`、模型 `deepseek-v4.1-flash-1214`（显示名 `deepseek-v4.1-flash-1214`）、带 `get_weather` 工具，`fn=solo_agent`：HTTP 200 `text/event-stream`，`v5log: round 1: ToolSearch ToolSearch -> 1 result(s)`，输出 `tool_calls: get_weather {"city":"北京"}`，`finish_reason: tool_calls`，usage 3140/147/3287。即 issue #1 的场景（deepseek + tools + v5）已跑通。
+- 另外 3 个账号（`trae-cn`、`trae-cn#9fu4e7`、`trae-cn#93c3e8`）同一请求收到流内 `4011 rate limit`（账号被限流，非协议问题）。
+- 离线：`node --test "tests/**/*.test.mjs"` 38/38 通过；`scripts/check.mjs` `CHECK_OK`；`scripts/doctor.mjs` `issues: []`。
+- 未做：未部署到 NAS，未用真实 magpie 3425 网关做最终实发。
+
+## 0.2.93-nas.20261227-r1 — v5 没挂上 MCP 工具时立即报错，不再空转续跑
+
+**修复**
+
+- `agentv5.mjs`：读取一轮 v5 的 `metadata` 事件里的 `allowed_tool_names` / `allowed_deferred_tool_names`。当模型只调了 Trae 自己的 `ToolSearch` / `DeferExecuteTool`，而这份列表里没有任何本次请求带的工具（例如 `deepseek-v4.1-flash-1214`、`qwen3.8-flash` 走 `solo_agent` 时上游只给 `["ToolSearch"]`，`run_context.capabilities` 没有挂上）时，直接返回明确错误 `Trae's v5 channel did not mount the request's tools (upstream allowed: ...)`，不再拿 `tool_results` 续跑两轮后报含糊的 `Trae's v5 channel asked for an internal tool and the continued turn was not answered`。
+- 工具已挂上（metadata 里列出了请求的 `mcp_client_*` 工具）时，续跑逻辑与之前一致。
+- 测试：`tests/agentv5.test.mjs` 新增 2 项（未挂工具立即报错不续跑；已挂工具照常续跑），共 38 项通过。
+
+**影响**
+
+- 只改 `agentv5.mjs` 与测试；`index.mjs`、登录方式、请求头、模型表与其他通道未改。
+- 复现与定位：带工具的 v5 请求，`kimi-k3.2-flash` / `glm-5.3`（`solo_agent_lite`）的 metadata `allowed_tool_names=["mcp_client_get_weather"]`，模型直接调工具正常；`deepseek-v4.1-flash-1214`（`solo_agent` / `solo_agent_remote`）与 `qwen3.8-flash`（`solo_agent_remote`）的 `allowed_tool_names=["ToolSearch"]`，模型只能反复调 `ToolSearch`，续跑 2 轮后触发 issue #1 的报错。纯文本 v5 请求对这两个模型正常。
+
+**未验证**
+
+- 改动后的插件未部署到 NAS，未用真实 magpie 请求复验新报错文案；直连 v5 的复现脚本在本机 `D:\DevCache\temp\nas_v5_loader_probe.py`。
+
 ## 0.2.93-nas.20261226-r2 — 恢复 magpie 默认插件图标
 
 **修复**

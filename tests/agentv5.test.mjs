@@ -246,3 +246,50 @@ test("v5ContinuationBody: same turn ids, context and history, the loader answere
     { tool_call_id: "call_1", tool_name: "ToolSearch", status: "success", content: V5_INTERNAL_ANSWER, output: V5_INTERNAL_ANSWER },
   ])
 })
+
+test("v5Parts: a loader-only turn whose metadata lists none of the request's tools fails at once, with no continuation", async () => {
+  let called = 0
+  const parts = await partsOf([
+    { event: "metadata", data: { model: "m", allowed_tool_names: ["ToolSearch"], allowed_deferred_tool_names: [] } },
+    { event: "context_config", data: { context_id: "ctx_9" } },
+    { event: "history", data: { history: { history_id: "h1" } } },
+    { event: "tool_call_delta", data: { index: 0, tool_call_id: "tc9", tool_name: "ToolSearch", arguments_delta: '{"tool_names":["mcp_client_get_weather"]}' } },
+    { event: "request_completion", data: { finish_reason: "tool_calls" } },
+  ], {
+    continuation: async () => {
+      called++
+      return null
+    },
+    hops: 2,
+  })
+  assert.equal(called, 0)
+  const err = parts.find((p) => p.error)?.error ?? ""
+  assert.match(err, /did not mount the request's tools/)
+  assert.match(err, /allowed: ToolSearch/)
+  assert.match(err, /get_weather/)
+  assert.equal(parts.some((p) => p.call), false)
+})
+
+test("v5Parts: a loader-only turn still continues when the metadata lists the mounted tool", async () => {
+  let called = 0
+  const more = async function* () {
+    yield { text: "final" }
+    yield { finish: "stop" }
+  }
+  const parts = await partsOf([
+    { event: "metadata", data: { model: "m", allowed_tool_names: ["mcp_client_get_weather"], allowed_deferred_tool_names: null } },
+    { event: "context_config", data: { context_id: "ctx_9" } },
+    { event: "history", data: { history: { history_id: "h1" } } },
+    { event: "tool_call_delta", data: { index: 0, tool_call_id: "tc9", tool_name: "ToolSearch", arguments_delta: '{"tool_names":["get_weather"]}' } },
+    { event: "request_completion", data: { finish_reason: "tool_calls" } },
+  ], {
+    continuation: async () => {
+      called++
+      return more()
+    },
+    hops: 2,
+  })
+  assert.equal(called, 1)
+  assert.equal(parts.filter((p) => p.text).map((p) => p.text).join(""), "final")
+  assert.equal(parts.some((p) => p.error), false)
+})
