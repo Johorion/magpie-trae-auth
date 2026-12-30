@@ -2,6 +2,27 @@
 
 magpie 的 Trae（Trae CN / Trae Global）供应商插件变更记录。
 
+## 0.2.93-nas.20261230-r1 — Trae CN 对话改走 create_agent_task（4011 兜底成为主路径），客户端工具回路可用
+
+**修复**
+
+- Trae 自 2026-12-30 起对旧 v5 通道（`POST api5-normal.mchost.guru/api/agent/v5/generate`，3.4.44 密封体）一律返回 `403 {"code":4011,"message":"access_rejected [U002]"}`，所有模型不可用。`v5bridge.mjs` 改用 `POST api5-normal.mchost.guru/api/agent/v3/create_agent_task` 的扁平 41 字段 body（新增 `agent_template.json`，模板与实现取自 `magpie-community/plugins` PR #3118 的 f1d259a，MIT；`agentv3.mjs` 同步到上游 0.2.109 的导出），AES-256-GCM 密封方式与 v5 相同。`MAGPIE_TRAE_AGENT=0` 可关回旧 v5 路径。
+- 客户端工具（`tools`）随 `mcp_tool_list` / `mcp_tool_name` 以 deferred MCP 工具注册（`available_tool_list` 保持模板自带 109 个不变），模型经 `ToolSearch` → `DeferExecuteTool` 调用；`agentEvents` 把 `run_mcp` / `DeferExecuteTool` 还原成客户端声明的工具名与参数，回传 OpenAI 风格 `tool_calls`（`finish_reason: tool_calls`），客户端执行后以下一条 `tool` 消息带回。
+- 按上游评审意见：`Read` / `Glob` 只在当前会话附件目录内、或客户端没声明同名工具时才由插件本地作答，其余回传客户端；工具名按族匹配（大小写、标点不敏感：bash / shell / shell_command / runcommand / …、read、glob、edit、write…），并按客户端 schema 重命名参数（如 `file_path` → `filePath`）；prompt 列出全部工具名（Trae 自带表没有的附参数名）；文本附件在大小上限检查前计入；`AGENT_TURN_TTL` 每帧续期。
+- 登录、续期、额度、签到、模型表、`index.mjs` 未改。
+
+**实测（2026-12-30，NAS magpie 网关 3425，真实账号）**
+
+- 纯对话 / 流式：`deepseek-v4.1-flash-1214`、`glm-5.3-flashx`、`kimi-k3.2-flash`、`minimax-m4` 均 HTTP 200；流式 30 chunks `finish_reason: stop`。
+- 工具：4 个模型声明 `get_weather` 均返回 `tool_calls get_weather {"city":"北京"}`，回填工具结果后 `finish_reason: stop` 并正确作答；声明 Claude Code 风格 `Read` / `Glob` / `Bash` 时分别回传 `Read{"file_path":…}`、`Glob{pattern,path}`、`Bash{command}`；声明 OpenCode 风格小写 `read(filePath)` / `bash(command)` 时回传 `read{"filePath":…}`。
+- 离线：`node --test "tests/**/*.test.mjs"` 与 `node scripts/check.mjs` 通过。
+
+**未验证 / 已知限制**
+
+- Trae 的账号级 `4011 rate limit`（流内错误）仍在，部分账号会被限流，需网关换号重试。
+- 个别账号 refresh token 被 Trae 拒绝时需重新登录（与本次改动无关）。
+- 图片输入未在已勾选模型上验证；`create_agent_task` 端点本身不逐字流式返回正文。
+
 ## 0.2.93-nas.20261227-r2 — Trae CN 对话改走官方 3.4.44 的 v5 bridge，带工具可用
 
 **修复**

@@ -1,6 +1,6 @@
 {
   "name": "magpie-trae-auth",
-  "version": "0.2.93-nas.20261227-r2",
+  "version": "0.2.93-nas.20261230-r1",
   "description": "Unofficial community provider plugin for magpie / OpenCode: browser sign-in for Trae CN (trae.cn) and Trae Global (trae.ai), a 22-model public catalog for Trae CN with clean ids, 1M/K context labels and normalized model echo, 4011 fallback via the agent task and v5 generate channels, plus retries and stream timeouts.",
   "type": "module",
   "main": "./opencode.mjs",
@@ -13,6 +13,7 @@
     "agentv5.mjs",
     "v5bridge.mjs",
     "v5template.json",
+    "agent_template.json",
     "opencode.mjs",
     "opencode2.mjs",
     "assets",
