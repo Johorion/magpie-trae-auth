@@ -61,12 +61,12 @@ test("auth methods stay on the 0.2.71 baseline: two browser sign-ins, no file im
 })
 
 test("authorization parameters and IDE identity stay on the verified baseline values", () => {
-  assert.match(source, /\n\s*auth_from: "solo",/)
-  assert.equal(source.includes('enterprise ? "trae" : "solo"'), false)
-  assert.equal(cn.ideVersion, "3.4.32")
+  assert.match(source, /auth_from: officialCN \? "trae" : enterprise \? "trae" : "solo"/)
+  assert.equal(cn.ideVersion, "3.4.46")
   assert.equal(cn.ideVersionCode, "20250325")
   assert.equal(cn.deviceExchange.as[0].version, "0.1.64")
-  assert.equal(cn.deviceExchange.as[1].version, "3.4.32")
+  assert.equal(cn.deviceExchange.as[1].version, "3.4.46")
+  assert.equal(cn.pluginVersion, "2.3.127174")
 })
 
 test("ideHeaders carries the anti-risk-control header set and the per-channel client versions", () => {

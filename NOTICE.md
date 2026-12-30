@@ -1,6 +1,6 @@
 # NOTICE
 
-本仓库是 Trae（Trae CN 与 Trae Global）的 magpie / OpenCode 供应商插件 **社区增强版**，包名 `magpie-trae-auth`，当前版本 `0.2.114-nas.20261230-r4`，provider id 为 `trae-cn` 与 `trae-global`。本仓库是该插件的公开安装与发布来源。
+本仓库是 Trae（Trae CN 与 Trae Global）的 magpie / OpenCode 供应商插件 **社区增强版**，包名 `magpie-trae-auth`，当前版本 `0.2.114-nas.20261230-r5`，provider id 为 `trae-cn` 与 `trae-global`。本仓库是该插件的公开安装与发布来源。
 
 ## 来源与许可
 
@@ -18,7 +18,7 @@
 - **2xx 回显归一**：`traeEchoPublic` / `traeEchoFields` 仅改写 2xx 的 JSON / SSE 响应中已存在的字符串 `model` 字段（顶层及 `message.model` / `response.model` 嵌套字段），命中 Trae CN 公开表时为公开 id，否则为请求的模型 id；非 2xx、`[DONE]` 与其它 `content-type` 原样返回。
 - **Trae CN 任务与第三通道**：agent-v3 任务通道（`agentv3.mjs`，含图片上传、按 `task.session_id` 计费）；v5 generate（`agentv5.mjs`）是 Trae CN 个人账号在主通道被 4011 拒绝、且 agent-v3 任务未能成功给出响应时的后续通道，包含内部加载器续跑。v5 成功一次后该账号 1 小时内优先走 v5；若本次 v5 明确失败，则取消优先标记并直接返回本次错误，不回退为 4011 的 429；只有 v5 无法发起时本次才继续后续通道。
 - **重试、超时与额度**：只重试尚未得到回答的失败——请求抛出网络错误、网关 502/503/504、或 SSE 在首个事件前超过首包时限（默认最多 3 次，400/1200 ms 加抖动；普通 4xx/429/500 与已开始输出的流不重试）；流式首包/静默超时；4011 长拒绝识别；`outlasts` 等额度计算与记账修正。默认值与可调环境变量见 README 与 `CHANGELOG.md`。
-- **浏览器登录与抗风控请求头**：沿用 0.2.71 的浏览器登录流程与请求头方案。每个站点仅提供个人、企业两个浏览器登录入口，授权参数使用 `auth_from=solo`；新登录设备格式为 Trae CN `16 位数字 + 32 位 hex`、Trae Global `19 位数字 + 32 位 hex`。请求侧包含设备值 URL 编码、按账号哈希固定 CPU 与 OS `10.0.22631`、`X-Device-*` / `X-Os-Version`、随机 `traceparent`，以及 `cleanModel` 对控制字符的清理。各链路客户端版本：授权与设备交换为 Trae CN `3.4.32` / `20250325`、Trae Global `3.5.51` / `20260401`；模型对话主请求为 `0.1.69` / `20260917`（仅 Trae CN IDE 独有模型为 `3.4.30` / `20261201`）；agent-v3 为 `3.4.38` / `20261124`；v5 generate 为 `3.4.38` / `20261216`。
+- **浏览器登录与抗风控请求头**：Trae CN 按官方 3.4.46 使用 PKCE 登录：`auth_from=trae`、`code_challenge` / `S256`、`loginScope=toc`、`doubao_passport=1`、`plugin_version=2.3.127174`；回调读取 `authCodeInfo.AuthCode`，用 `AuthCode + CodeVerifier` 调 `/trae/api/v3/oauth/ExchangeToken`，再读 `GetUserInfo`；旧回调兼容。每个站点仅提供个人、企业两个浏览器登录入口；新登录设备格式为 Trae CN `16 位数字 + 32 位 hex`、Trae Global `19 位数字 + 32 位 hex`。请求侧包含设备值 URL 编码、按账号哈希固定 CPU 与 OS `10.0.22631`、`X-Device-*` / `X-Os-Version`、随机 `traceparent`，以及 `cleanModel` 对控制字符的清理。各链路客户端版本：授权与设备交换为 Trae CN `3.4.46` / `20250325`、Trae Global `3.5.51` / `20260401`；模型对话主请求为 `0.1.69` / `20260917`（仅 Trae CN IDE 独有模型为 `3.4.30` / `20261201`）；agent-v3 为 `3.4.38` / `20261124`；v5 generate 为 `3.4.44` / `20261222`。
 - **不启用的入口**：不暴露 `auth.import` / `importFrom` / `importFroms` / `auth.same`。对话侧用于 4011 回退、agent 任务与 v5 通道的 `chatDevice()` 设备形态为 Trae CN `15 位数字 + 64 位 hex`，不会改写已保存的登录凭据、续期设备或设备密钥。
 - **r2 变更**：相对 r1，本版的功能变更仅为从 `package.json` 的 `magpie` 元数据中移除 `magpie.icon`，运行时由 magpie 回退到默认插件图标；核心运行时代码与 r1 相同。`assets/icon.svg` 仅作为 README 顶部的文档 LOGO，不作为运行时插件图标。
 - **20261230-r2 变更**：恢复 `magpie.icon`（`assets/trae-icon.png` 的 `data:image/png;base64`），安装后 magpie 插件行显示 Trae 图标，与 `registry-entry.json` 的目录图标一致。

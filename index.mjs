@@ -15,7 +15,7 @@ import { readFile } from "node:fs/promises"
 import { flatten, offeredOf, seal, uploadImage, v3Body, v3Headers, v3Parts, V3_INPUT_MAX, V3_PATH, v3InputSize } from "./agentv3.mjs"
 import { V5Text, v5Events, v5Images, v5Request, v5Status } from "./v5bridge.mjs"
 import { createServer, STATUS_CODES } from "node:http"
-import { homedir, release, version as osVersion } from "node:os"
+import { homedir, hostname, release, version as osVersion } from "node:os"
 import { dirname, join } from "node:path"
 
 // SEES is a fallback model that takes images, as Trae's lists mark it
@@ -84,11 +84,11 @@ const SITES = {
       path: "/trae/api/v3/oauth/ExchangeToken",
       as: [
         { clientId: "en1oxy7wnw8j9n", platform: "SOLO_PC", version: "0.1.64" },
-        { clientId: "ono9krqynydwx5", platform: "IDE_PC", version: "3.4.32" },
+        { clientId: "ono9krqynydwx5", platform: "IDE_PC", version: "3.4.46" },
       ],
     },
     appId: "6eefa01c-1036-4c7e-9ca5-d891f63bfcd8",
-    ideVersion: "3.4.32", // named to the authorization page (official product.json appVersion)
+    ideVersion: "3.4.46", // official Trae CN 3.4.46 product.json appVersion
     ideVersionCode: "20250325", // official product.json traeVersionCode
     // the client the model host is told it serves: TRAE SOLO CN 0.1.69, as
     // its ai-agent names itself (same app id). Trae offers a model only to
@@ -107,7 +107,7 @@ const SITES = {
     // place in Trae's queue), so it is asked as the IDE that lists it. Every
     // model SOLO lists keeps SOLO's identity.
     ideClient: { version: "3.4.30", code: "20261201" },
-    pluginVersion: "2.3.24254",
+    pluginVersion: "2.3.127174", // official Trae CN 3.4.46 product.json tronBuildVersion
     brand: "ASUS TUF Gaming A15 FA507RM_FA507RM",
     // the IDE's chat functions: the classic IDE's agent, then SOLO's Work
     // mode, then the TRAE agent (solo_agent, which has deepseek-v4.1-flash),
@@ -1061,6 +1061,134 @@ const page = (ok, title, text) => `<!doctype html><meta charset="utf-8"><meta na
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:${ok ? "#2a9d58" : "#d1453b"}}</style>
 <main><h1><span class="dot"></span>${title}</h1><p>${String(text).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c])}</p></main>`
 
+// Official Trae 3.4.46 browser sign-in uses PKCE: the authorization page
+// calls back with authCodeInfo (AuthCode), and the desktop exchanges
+// AuthCode + CodeVerifier at /trae/api/v3/oauth/ExchangeToken, then reads
+// the account from /cloudide/api/v3/trae/GetUserInfo.
+function makePkce() {
+  const codeVerifier = randomBytes(48).toString("base64url")
+  const codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url")
+  return { codeVerifier, codeChallenge }
+}
+
+function parseJsonParam(value) {
+  if (value && typeof value === "object") return value
+  for (const candidate of [String(value ?? ""), (() => { try { return decodeURIComponent(String(value ?? "")) } catch { return "" } })()]) {
+    try {
+      const v = JSON.parse(candidate)
+      if (v && typeof v === "object") return v
+    } catch {}
+  }
+  return {}
+}
+
+function callbackParams(search) {
+  const raw = String(search ?? "").replace(/^\?/, "")
+  const direct = new URLSearchParams(raw)
+  const named = (q) => [...q.keys()].some((k) => /^(authCodeInfo|userInfo|userJwt|refreshToken|error_code|error_msg|error|code)$/i.test(k))
+  if (named(direct)) return direct
+  try {
+    const decoded = new URLSearchParams(decodeURIComponent(raw))
+    if (named(decoded)) return decoded
+  } catch {}
+  return direct
+}
+
+async function exchangeTraeAuthCode({ authCode, codeVerifier, device, site, host }) {
+  const profile = deviceProfile(device)
+  const base = String(host || site.hosts.auth).replace(/\/+$/, "")
+  const res = await fetch(`${base}/trae/api/v3/oauth/ExchangeToken`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ClientID: site.clientId,
+      AuthCode: authCode,
+      CodeVerifier: codeVerifier,
+      IDEVersion: site.ideVersion,
+      DeviceInfo: {
+        DeviceID: device.deviceId,
+        MachineID: device.machineId,
+        PlatformCode: "IDE_PC",
+        DeviceType: "PC",
+        DeviceName: hostname() || "",
+        DeviceModel: "",
+        ClientVersion: site.ideVersion,
+        DevicePublicKey: device.devicePublicKey,
+        DeviceBrand: site.brand,
+        DeviceCPU: profile.cpu,
+        OSInfo: "Windows",
+        OSVersion: profile.os,
+      },
+    }),
+    signal: AbortSignal.timeout(30_000),
+  })
+  const text = await res.text()
+  const v = parseJSON(text)
+  const r = v?.Result ?? v?.result ?? {}
+  const token = r.Token ?? r.token ?? ""
+  if (!res.ok || !token) {
+    const e = errorOf(v)
+    const why = e.message || e.code || (text.trim() ? text.trim().slice(0, 300) : `HTTP ${res.status}`)
+    throw new Error(`${site.webHost}: exchanging the login code: ${why}`)
+  }
+  return {
+    token,
+    refresh: r.RefreshToken ?? r.refreshToken ?? "",
+    expires: whenOf(r.TokenExpireAt ?? r.tokenExpireAt) || jwtExp(token),
+    refreshExpiresAt: endOf(r.RefreshExpireAt ?? r.refreshExpireAt),
+  }
+}
+
+async function fetchTraeUserInfo(host, token, site) {
+  const base = String(host || site.hosts.auth).replace(/\/+$/, "")
+  const res = await fetch(`${base}/cloudide/api/v3/trae/GetUserInfo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-cloudide-token": token },
+    body: JSON.stringify({ ReqSource: "IDE", IDEVersion: site.ideVersion, GetUIDFusionInfo: true }),
+    signal: AbortSignal.timeout(30_000),
+  })
+  const text = await res.text()
+  const v = parseJSON(text)
+  const info = v?.Result ?? v?.result ?? v?.Data ?? v
+  if (!res.ok || !info || typeof info !== "object") {
+    const e = errorOf(v)
+    throw new Error(`${site.webHost}: reading the account: ${e.message || text.trim().slice(0, 300) || `HTTP ${res.status}`}`)
+  }
+  return info
+}
+
+async function signedInByAuthCode(q, device, site, { enterprise = false, codeVerifier } = {}) {
+  const infoParam = parseJsonParam(q.get("authCodeInfo"))
+  const authCode = String(infoParam.AuthCode ?? infoParam.authCode ?? q.get("AuthCode") ?? q.get("authCode") ?? "").trim()
+  if (!authCode || !codeVerifier) throw new Error(`${site.webHost} sent back no auth code`)
+  const base = site.hosts.auth
+  const x = await exchangeTraeAuthCode({ authCode, codeVerifier, device, site, host: base })
+  let info = {}
+  try {
+    info = await fetchTraeUserInfo(base, x.token, site)
+  } catch (e) {
+    const fallback = parseJsonParam(q.get("userInfo"))
+    if (!fallback || !Object.keys(fallback).length) throw e
+    info = fallback
+  }
+  const named = [q.get("host"), q.get("consoleHost"), info.Host, ...(enterprise ? [site.consoleHost] : [])]
+  const hostNamed = named.map((h) => traeHost(namedHost(h))).find(Boolean) ?? ""
+  return {
+    token: x.token,
+    refresh: x.refresh,
+    expires: x.expires,
+    refreshExpiresAt: x.refreshExpiresAt,
+    clientId: site.clientId,
+    uid: String(info.UserID ?? info.userId ?? ""),
+    name: String(info.ScreenName ?? info.screenName ?? ""),
+    api: hostNamed,
+    host: hostNamed,
+    authHost: authHostOf(q.get("authHost") || q.get("auth_host") || info.AuthHost || info.authHost, site),
+    account: accountOf(info),
+    ...device,
+  }
+}
+
 // signedIn reads trae.cn's callback: userJwt (the token pair) and userInfo
 // (the account), or, from its older page, a refresh token alone, which is
 // exchanged for the pair
@@ -1127,6 +1255,7 @@ async function signedIn(q, device, site, { enterprise = false } = {}) {
 // (its own Api host), which signedIn reads as before.
 async function browserSignIn(site, { enterprise = false } = {}) {
   const device = newDevice(site)
+  const pkce = makePkce()
   const trace = randomUUID()
   let over = false
   let settle
@@ -1146,16 +1275,21 @@ async function browserSignIn(site, { enterprise = false } = {}) {
       res.end(body)
     }
     if (url.pathname !== "/authorize") return res.writeHead(404, cors).end()
-    const q = url.searchParams
+    const q = callbackParams(url.search)
     if (over) return html(page(false, "This sign-in is over", "Start it again in magpie."))
-    if (q.get("error")) {
-      const msg = q.get("error_description") || q.get("error")
+    const errorCode = q.get("error_code") || q.get("error")
+    if (errorCode) {
+      const msg = q.get("error_msg") || q.get("error_description") || q.get("error") || `error_code ${errorCode}`
       finish({ type: "failed", error: msg })
       return html(page(false, "Sign-in didn't finish", msg))
     }
-    if (!q.get("userJwt") && !q.get("refreshToken")) return html(page(false, "Nothing to sign in with", `${site.webHost} sent no token; start the sign-in again.`))
+    const authCodeInfo = parseJsonParam(q.get("authCodeInfo"))
+    const authCode = String(authCodeInfo.AuthCode ?? authCodeInfo.authCode ?? q.get("AuthCode") ?? q.get("authCode") ?? "").trim()
+    if (!authCode && !q.get("userJwt") && !q.get("refreshToken")) return html(page(false, "Nothing to sign in with", `${site.webHost} sent no token; start the sign-in again.`))
     try {
-      const s = await signedIn(q, device, site, { enterprise })
+      const s = authCode
+        ? await signedInByAuthCode(q, device, site, { enterprise, codeVerifier: pkce.codeVerifier })
+        : await signedIn(q, device, site, { enterprise })
       finish({ ...toAuth(s, site), type: "success" })
       html(page(true, "You're signed in", `${s.name || s.uid || `Your ${site.name} account`} is signed in. You can close this tab.`))
     } catch (e) {
@@ -1173,10 +1307,10 @@ async function browserSignIn(site, { enterprise = false } = {}) {
     clearTimeout(timer)
     setTimeout(() => server.close(), 5_000).unref?.()
   })
+  const officialCN = site.id === "trae-cn"
   const q = new URLSearchParams({
     login_version: "1",
-    // The local fork keeps the verified auth_from "solo" baseline.
-    auth_from: "solo",
+    auth_from: officialCN ? "trae" : enterprise ? "trae" : "solo",
     login_channel: "native_ide",
     plugin_version: site.pluginVersion,
     auth_type: "local",
@@ -1194,9 +1328,9 @@ async function browserSignIn(site, { enterprise = false } = {}) {
     x_env: "",
     x_app_version: site.ideVersion,
     x_app_type: "stable",
-    // the enterprise (SaaS) sign-in is offered beside the personal one: an
-    // enterprise subscription signs in there (@shad70w0 on X)
-    hide_saas_login: "false",
+    code_challenge: pkce.codeChallenge,
+    code_challenge_method: "S256",
+    ...(officialCN ? { doubao_passport: "1", loginScope: "toc" } : { hide_saas_login: "false" }),
   })
   return {
     url: `${enterprise ? site.hosts.console : site.hosts.web}/authorization?${q}`,

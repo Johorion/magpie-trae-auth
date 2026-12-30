@@ -2,6 +2,28 @@
 
 magpie 的 Trae（Trae CN / Trae Global）供应商插件变更记录。
 
+## 0.2.114-nas.20261230-r5 — 按官方 Trae CN 3.4.46 改为 PKCE 浏览器登录
+
+**修复**
+
+- 对齐官方 Trae CN 3.4.46 桌面端 `loginUrlBuilder`：`auth_from=trae`、`plugin_version=2.3.127174`、`x_app_version=3.4.46`，新增 `code_challenge` / `code_challenge_method=S256`、`loginScope=toc`、`doubao_passport=1`；设备交换版本与 `ideVersion` 同步为 `3.4.46`。
+- 登录回调支持官方 3.4.46 的 `authCodeInfo`（含 `AuthCode`）；新增按官方流程用 `AuthCode + CodeVerifier` POST `/trae/api/v3/oauth/ExchangeToken`（带 DeviceInfo、IDEVersion），再 POST `/cloudide/api/v3/trae/GetUserInfo`（`x-cloudide-token`）读取账号并保存登录。
+- 回调新增 `error_code` / `error_msg` 处理；旧的 `userJwt` / `refreshToken` 回调仍保留兼容。
+- 新增 `tests/login-pkce.test.mjs` 覆盖授权 URL 参数和 `authCodeInfo` 换票流程。
+
+**说明**
+
+- 若 Trae 登录页提示“此账户存在风险，请联系 … 查询”，这是厂商账号侧的风控处置；插件已对齐官方登录协议，但无法解除账号级限制，需要按页面提示联系 Trae 官方。
+
+**验证**
+
+- 本地离线测试 25 pass / 0 fail；`node scripts/check.mjs` 输出 `CHECK_OK`。
+- 用插件生成的官方授权 URL 请求 `https://www.trae.cn/authorization` 返回 200（标题 `Authorization | TRAE - The Real AI Engineer`）；`POST https://api.trae.cn/trae/api/v3/oauth/ExchangeToken` 可达（无效 AuthCode 返回 400/10101，不是 404）。
+
+**未验证**
+
+- 未用真实账号完成一次新的浏览器登录（需要人工扫码/验证码，且该账号当前有 Trae 登录页的风控提示）。
+
 ## 0.2.114-nas.20261230-r4 — 合并上游 0.2.114：恢复 v5 首通道 + agent task 4011 回退，修复工具调用与超长上下文
 
 **修复**
