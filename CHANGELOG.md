@@ -2,6 +2,18 @@
 
 magpie 的 Trae（Trae CN / Trae Global）供应商插件变更记录。
 
+## 0.2.93-nas.20261230-r3 — README 对齐当前 agent 路径；README LOGO 换成官方 Trae 标志
+
+**文档 / 图标**
+
+- `README.md`：版本徽章与简介版本号更新；「亮点」「通道」「已知限制」「环境变量」改写为当前状态——Trae CN 对话走 `create_agent_task`（旧 `llm_utils_chat` / `api/agent/v5/generate` 已被 4011 `access_rejected [U002]` 拒绝），客户端工具经 `mcp_tool_list` 注册 + `ToolSearch` → `DeferExecuteTool` → OpenAI `tool_calls` 回传；补上 `MAGPIE_TRAE_AGENT` / `MAGPIE_TRAE_AGENT_INPUT_TOKENS` / `MAGPIE_TRAE_AGENT_MAX_BYTES` / `MAGPIE_TRAE_V5_INPUT_TOKENS` 环境变量。
+- `assets/icon.svg`：换成 Trae 官方客户端的 `trae-logo.svg` 原样（深色圆角底 + 绿色框形双眼），与 `assets/trae-icon.png`、`package.json` 的 `magpie.icon`、`registry-entry.json` 的 `icon` 同一官方标志。
+- 运行时代码（`index.mjs`、`v5bridge.mjs`、`agentv3.mjs`、`agent_template.json`、`v5template.json`）与 `0.2.93-nas.20261230-r2` 相同。
+
+**未验证**
+
+- README 图片在 GitHub 页面的渲染未截图核对；离线 `node scripts/check.mjs` 与 `node --test "tests/**/*.test.mjs"` 通过。
+
 ## 0.2.93-nas.20261230-r2 — 恢复 magpie.icon：安装后 magpie 插件行显示 Trae 图标
 
 **修复**
