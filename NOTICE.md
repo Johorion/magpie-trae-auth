@@ -1,10 +1,11 @@
 # NOTICE
 
-本仓库是 Trae（Trae CN 与 Trae Global）的 magpie / OpenCode 供应商插件 **社区增强版**，包名 `magpie-trae-auth`，当前版本 `0.2.93-nas.20261226-r2`，provider id 为 `trae-cn` 与 `trae-global`。本仓库是该插件的公开安装与发布来源。
+本仓库是 Trae（Trae CN 与 Trae Global）的 magpie / OpenCode 供应商插件 **社区增强版**，包名 `magpie-trae-auth`，当前版本 `0.2.114-nas.20261230-r4`，provider id 为 `trae-cn` 与 `trae-global`。本仓库是该插件的公开安装与发布来源。
 
 ## 来源与许可
 
 - **直接代码来源**：GitHub 组织 [magpie-provider-Zey](https://github.com/magpie-provider-Zey) 的 `magpie-trae-auth` `0.2.93-local.20261226-r1`（MIT，作者 Zey0829）。
+- **运行时合并来源**：`magpie-community/plugins` 的 `packages/trae` `@magpie-community/opencode-trae-auth` `0.2.114`（MIT；`index.mjs`、`agentv3.mjs`、`v5bridge.mjs`、`v5template.json`、`opencode2.mjs`）。第三方许可见 `LICENSES/` 与 `THIRD_PARTY_NOTICES.md`。
 - **更早的上游来源**：`magpie-community/plugins` 的 `packages/trae`，即 `@magpie-community/opencode-trae-auth` `0.2.93`（MIT；commit `01c5f3ca930c`）。
 - **许可**：MIT。完整许可证与版权声明见 [LICENSE](LICENSE)（`Copyright (c) 2026 magpie-community contributors`）。本仓库独立维护和发布，与上述上游项目不存在隶属、合作或发布代理关系。协议实现还参考或改写了若干 MIT 开源项目，其版权与许可全文见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - 上游 0.2.93 的 README 原文保存在 [README.upstream.md](README.upstream.md)。

@@ -1,11 +1,12 @@
 # Provenance
 
-This repository is the public source and distribution point for the community-enhanced Trae provider plugin for magpie. It publishes `magpie-trae-auth` version `0.2.93-nas.20261226-r2` and exposes provider IDs `trae-cn` and `trae-global`. The repository is maintained independently and does not follow automatic updates from other repositories.
+This repository is the public source and distribution point for the community-enhanced Trae provider plugin for magpie. It publishes `magpie-trae-auth` version `0.2.114-nas.20261230-r4` and exposes provider IDs `trae-cn` and `trae-global`. The repository is maintained independently and does not follow automatic updates from other repositories.
 
 ## Source chain and license
 
 - **Immediate source:** `magpie-provider-Zey/magpie-trae-auth` at version `0.2.93-local.20261226-r1` (MIT; author Zey0829; repository `github:magpie-provider-Zey/magpie-trae-auth`).
 - **Earlier upstream:** `@magpie-community/opencode-trae-auth` version `0.2.93`, from `magpie-community/plugins` `packages/trae` (MIT; commit `01c5f3ca930c`; npm tarball `gitHead` `01c5f3ca930c`). The unmodified upstream README for 0.2.93 is kept as `README.upstream.md`.
+- **Merged runtime:** `@magpie-community/opencode-trae-auth` version `0.2.114`, from `magpie-community/plugins` `packages/trae` (MIT; commit `7a13d87f785c`). This repository keeps its public model table, echo normalization, login baseline and anti-risk headers.
 - **License:** MIT. `LICENSE` contains the full MIT text and the copyright notice `Copyright (c) 2026 magpie-community contributors`. The Trae CN implementation also adapts or references code and protocol details from several MIT-licensed third-party projects (`shuishuipingan/trae2api-hub`, `dingminhua/dsh-connect-trae`, `luckymiaow/trae-mate`, `iJetLi/dsh-providers-hub`, `wangqi233/trae2api`, `autumnsentiment/Trae2api-cn`); their notices and license texts are reproduced in `THIRD_PARTY_NOTICES.md`.
 - Upstream names and package identifiers are attribution only; this repository is not affiliated with, maintained by, or published by the upstream projects.
 

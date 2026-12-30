@@ -1,6 +1,6 @@
 # Trae 协议事实与插件规则
 
-适用版本：`magpie-trae-auth` `0.2.93-nas.20261226-r2`；provider id：`trae-cn`、`trae-global`。
+适用版本：`magpie-trae-auth` `0.2.114-nas.20261230-r4`；provider id：`trae-cn`、`trae-global`。
 
 来源记录：`@magpie-community/opencode-trae-auth` 0.2.93 的 `index.mjs` / `agentv3.mjs` 注释与源码（`magpie-community/plugins` `packages/trae`，commit `01c5f3ca930c`）。当前实现保留 `magpie-provider-Zey/magpie-trae-auth` `0.2.93-local.20261226-r1` 的 Trae CN 公开模型表（22 条）、请求别名、2xx 回显归一、agent-v3 与 v5 通道，也保留本仓库的浏览器登录与抗风控请求头改动。来源 README 原文保留在 `README.upstream.md`。
 

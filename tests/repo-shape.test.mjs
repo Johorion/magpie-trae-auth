@@ -12,7 +12,7 @@ const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8")
 
 test("package.json: package name, version, author, engines, repository", () => {
   assert.equal(pkg.name, "magpie-trae-auth")
-  assert.match(pkg.version, /^0\.2\.93-nas\.\d{8}-r\d+$/)
+  assert.match(pkg.version, /^0\.2\.\d+-nas\.\d{8}-r\d+$/)
   assert.equal(pkg.type, "module")
   assert.equal(pkg.license, "MIT")
   assert.equal(pkg.author, "Zey0829")
@@ -44,7 +44,7 @@ test("repository files: LICENSE, NOTICE, PROVENANCE, third-party notices, ERROR-
   const reg = JSON.parse(read("registry-entry.json"))
   assert.equal(reg.icon, "assets/trae-icon.png")
   assert.match(String(pkg.magpie?.icon ?? ""), /^data:image\/png;base64,/)
-  for (const f of ["index.mjs", "agentv3.mjs", "agentv5.mjs", "opencode.mjs", "opencode2.mjs", "README.upstream.md", "THIRD_PARTY_NOTICES.md"]) assert.ok(pkg.files?.includes(f), `files ${f}`)
+  for (const f of ["index.mjs", "agentv3.mjs", "v5bridge.mjs", "v5template.json", "opencode.mjs", "opencode2.mjs", "README.upstream.md", "THIRD_PARTY_NOTICES.md", "LICENSES"]) assert.ok(pkg.files?.includes(f), `files ${f}`)
   for (const d of ["assets", "docs", "scripts", "tests"]) assert.ok(pkg.files?.includes(d), `files ${d}`)
 })
 
@@ -59,7 +59,7 @@ test("README: centered local logo, no dates or test counts, all 22 public ids li
 })
 
 test("no machine-local paths or credentials in tracked text files", () => {
-  const files = ["package.json", "README.md", "CHANGELOG.md", "NOTICE.md", "PROVENANCE.md", "ERROR-CODES.md", "AGENTS.md", "docs/protocol.md", "scripts/check.mjs", "scripts/doctor.mjs", "scripts/probe-live.mjs", "index.mjs", "agentv5.mjs", "opencode.mjs", "opencode2.mjs"]
+  const files = ["package.json", "README.md", "CHANGELOG.md", "NOTICE.md", "PROVENANCE.md", "ERROR-CODES.md", "AGENTS.md", "docs/protocol.md", "scripts/check.mjs", "scripts/doctor.mjs", "scripts/probe-live.mjs", "index.mjs", "v5bridge.mjs", "opencode.mjs", "opencode2.mjs"]
   for (const f of files) {
     const text = read(f)
     assert.ok(!/C:\\Users\\|C:\/Users\/|E:\\Claude|E:\/Claude/.test(text), `${f} 含本机路径`)

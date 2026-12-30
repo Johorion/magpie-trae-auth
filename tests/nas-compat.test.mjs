@@ -1,5 +1,5 @@
 // Compatibility surface: the sign-in flow and anti-risk-control header set
-// stay on the verified 0.2.71 baseline on top of the 0.2.93-local.r1 chat
+// stay on the verified 0.2.71 baseline on top of the 0.2.114 chat runtime
 // code. Offline only: reads files, builds objects, never opens a socket.
 import test from "node:test"
 import assert from "node:assert/strict"

@@ -2,6 +2,29 @@
 
 magpie 的 Trae（Trae CN / Trae Global）供应商插件变更记录。
 
+## 0.2.114-nas.20261230-r4 — 合并上游 0.2.114：恢复 v5 首通道 + agent task 4011 回退，修复工具调用与超长上下文
+
+**修复**
+
+- 合并 `magpie-community/plugins` `packages/trae` 0.2.114 运行时（`index.mjs`、`agentv3.mjs`、`v5bridge.mjs`、`v5template.json`、`opencode2.mjs`）：
+  - Trae CN 对话先走 v5 `api/agent/v5/generate`（3.4.44 / `20261222`，AES-256-GCM 密封体、官方 `run_context` 模板）；v5 返回 `4011 access_rejected [U002]` 时自动回退 `create_agent_task`（`agentv3.mjs`）。新增 GUI 插件选项 `agent_v5`、`agent_v3`（默认都开）。
+  - `agentv3.mjs` 的 `create_agent_task` 对 `available_tool_list` 补齐 16 个工具槽位（`__trae_client_tool_slot_N` 占位符，不再因工具少于 10 个被 4011 拒绝），`mcp_tool_list` / `mcp_tool_name` 正常携带客户端工具；`v3Parts` 丢弃占位符调用。
+  - v5 支持 `ToolSearch` → `DeferExecuteTool` 工具回路、文本写出的工具调用、上下文续接与 `v5/stop` 取消；修复工具调用解析、`history_id_list`、usage、上下文过长（`400 context_length_exceeded`）等 0.2.94–0.2.114 修复。
+  - `create_agent_task` 的 `user_input` 超过 256 KiB 上限时不再发送，v3 4011 被转换为 `400 context_length_exceeded`，提示客户端压缩上下文。
+- 保留本仓库定制：Trae CN 22 条公开模型表、`api.id` raw 映射、1M/K 上下文、2xx 回显归一、按账号哈希的 `X-Device-*` 抗风控请求头、登录只保留两个浏览器入口（`auth_from=solo`，移除上游 `auth.import` / `auth.same`、企业 `auth_from=trae` 变更）、16 位/32 hex 新登录设备、`outlasts` 规则、图标与打包元数据。
+- 删除已被取代的 `agentv5.mjs`（旧明文 v5 实现）、`agent_template.json` 及对应旧测试；相关功能由上游 `v5bridge.mjs` / `agentv3.mjs` 实现。`LICENSES/Apache-2.0.txt` 随上游第三方声明加入。
+- `scripts/check.mjs`、`tests/repo-shape.test.mjs` 的版本规则放宽到 `0.2.<patch>-nas.<date>-r<n>`，文件清单同步。
+
+**实测（2026-12-30，NAS magpie 网关 3425，真实账号）**
+
+- 部署前发现 NAS 上 `trae-cn` 处于 `switched off`，已执行 `magpie provider on trae-cn` 启用（`signed in as JiangFuRen`，4 of 22 models）。
+- `trae-cn/deepseek-v4.1-flash-1214` 非流式：HTTP 200，1.8s，返回 `OK`；流式：HTTP 200，1.4s。`usage.jsonl` 两次均记录 200。
+- 离线：本仓库 `node --test "tests/**/*.test.mjs"` 23 pass / 0 fail，`node scripts/check.mjs` 输出 `CHECK_OK`，`node scripts/doctor.mjs` issues 为空；上游 0.2.114 原始测试（Bun）677 pass / 0 fail。
+
+**未验证**
+
+- 其他账号、其他模型与工具调用未逐一实测。
+
 ## 0.2.93-nas.20261230-r3 — README 对齐当前 agent 路径；README LOGO 换成官方 Trae 标志
 
 **文档 / 图标**
