@@ -20,7 +20,7 @@ test("package.json: package name, version, author, engines, repository", () => {
   assert.match(pkg.repository?.url ?? "", /Johorion\/magpie-trae-auth/)
   assert.equal(pkg.magpie?.name, "Trae")
   assert.equal(pkg.magpie?.maxConcurrency, 3)
-  assert.equal(pkg.magpie?.icon, undefined, "magpie.icon 不再设置：运行时沿用 magpie 默认插件图标")
+  assert.match(String(pkg.magpie?.icon ?? ""), /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/, "magpie.icon 应为 Trae 图标的 data URI（安装后 magpie 显示 Trae 图标）")
   for (const s of ["test", "check", "doctor", "probe"]) assert.ok(pkg.scripts?.[s], `scripts.${s}`)
 })
 
@@ -43,7 +43,7 @@ test("repository files: LICENSE, NOTICE, PROVENANCE, third-party notices, ERROR-
   }
   const reg = JSON.parse(read("registry-entry.json"))
   assert.equal(reg.icon, "assets/trae-icon.png")
-  assert.equal(pkg.magpie?.icon, undefined)
+  assert.match(String(pkg.magpie?.icon ?? ""), /^data:image\/png;base64,/)
   for (const f of ["index.mjs", "agentv3.mjs", "agentv5.mjs", "opencode.mjs", "opencode2.mjs", "README.upstream.md", "THIRD_PARTY_NOTICES.md"]) assert.ok(pkg.files?.includes(f), `files ${f}`)
   for (const d of ["assets", "docs", "scripts", "tests"]) assert.ok(pkg.files?.includes(d), `files ${d}`)
 })

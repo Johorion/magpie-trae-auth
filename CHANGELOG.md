@@ -2,6 +2,18 @@
 
 magpie 的 Trae（Trae CN / Trae Global）供应商插件变更记录。
 
+## 0.2.93-nas.20261230-r2 — 恢复 magpie.icon：安装后 magpie 插件行显示 Trae 图标
+
+**修复**
+
+- `package.json` 的 `magpie.icon` 设为 `assets/trae-icon.png`（512×512 官方 Trae 应用图标）的 `data:image/png;base64` 形式（与 `magpie-workbuddy-win` 等仓库同一写法）。此前 r2 起移除了 `magpie.icon`，magpie-eggs 目录页有图标（来自 `registry-entry.json` 的 `icon`），但安装到 magpie 后插件行回退为默认图标。现在两处用同一张图：eggs 目录与 magpie 运行时插件行一致。
+- `scripts/check.mjs`、`tests/repo-shape.test.mjs`、`tests/nas-compat.test.mjs`：改为校验 `magpie.icon` 是 `data:image/png;base64` 图标（不再禁止）；README / AGENTS / NOTICE / PROVENANCE 的图标说明同步更新。
+- 运行时代码与 `0.2.93-nas.20261230-r1` 完全相同（`create_agent_task` 通道 + 客户端工具回路）。
+
+**未验证**
+
+- magpie 客户端 GUI 的图标渲染未在桌面界面截图核对（仅核对 `package.json` 的 `magpie.icon` 字段与 `npm run check` / 离线测试通过）；`magpie-eggs` 重新生成的数据里该插件 `icon` 仍指向同一张图（哈希不变）。
+
 ## 0.2.93-nas.20261230-r1 — Trae CN 对话改走 create_agent_task（4011 兜底成为主路径），客户端工具回路可用
 
 **修复**

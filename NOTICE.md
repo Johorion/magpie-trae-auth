@@ -20,9 +20,10 @@
 - **浏览器登录与抗风控请求头**：沿用 0.2.71 的浏览器登录流程与请求头方案。每个站点仅提供个人、企业两个浏览器登录入口，授权参数使用 `auth_from=solo`；新登录设备格式为 Trae CN `16 位数字 + 32 位 hex`、Trae Global `19 位数字 + 32 位 hex`。请求侧包含设备值 URL 编码、按账号哈希固定 CPU 与 OS `10.0.22631`、`X-Device-*` / `X-Os-Version`、随机 `traceparent`，以及 `cleanModel` 对控制字符的清理。各链路客户端版本：授权与设备交换为 Trae CN `3.4.32` / `20250325`、Trae Global `3.5.51` / `20260401`；模型对话主请求为 `0.1.69` / `20260917`（仅 Trae CN IDE 独有模型为 `3.4.30` / `20261201`）；agent-v3 为 `3.4.38` / `20261124`；v5 generate 为 `3.4.38` / `20261216`。
 - **不启用的入口**：不暴露 `auth.import` / `importFrom` / `importFroms` / `auth.same`。对话侧用于 4011 回退、agent 任务与 v5 通道的 `chatDevice()` 设备形态为 Trae CN `15 位数字 + 64 位 hex`，不会改写已保存的登录凭据、续期设备或设备密钥。
 - **r2 变更**：相对 r1，本版的功能变更仅为从 `package.json` 的 `magpie` 元数据中移除 `magpie.icon`，运行时由 magpie 回退到默认插件图标；核心运行时代码与 r1 相同。`assets/icon.svg` 仅作为 README 顶部的文档 LOGO，不作为运行时插件图标。
+- **20261230-r2 变更**：恢复 `magpie.icon`（`assets/trae-icon.png` 的 `data:image/png;base64`），安装后 magpie 插件行显示 Trae 图标，与 `registry-entry.json` 的目录图标一致。
 
 ## 声明
 
 本插件为非官方社区项目，与 Trae / ByteDance 没有隶属或合作关系。Trae 的协议、端点与业务码可能随官方客户端更新而变化。插件不保存账号密码，登录令牌仅由 magpie 的凭据存储管理。为对齐 Trae CN 每日签到的设备，插件会在本机**只读**查找已登录的 Trae CN 客户端配置（`User/globalStorage/storage.json`），解析其中的登录信封以取得 `userId` 与对应 `deviceId`；不保存、不使用、不上传客户端 token，不写回客户端文件，读取失败时回退插件自有设备。详见 README 的「本地客户端读取与隐私」。
 
-`assets/trae-icon.png` 为 Trae 官方应用图标（512×512，取自 Trae 官方公开应用图标，与 trae.cn / trae.ai 当前 favicon 标识一致），仅通过 `registry-entry.json` 的 `icon` 字段用于插件目录展示，以表明本插件接入的是 Trae 服务；不设置 `package.json` 的 `magpie.icon`，不影响 magpie 运行时图标。该图标的相关权利归其权利人所有。
+`assets/trae-icon.png` 为 Trae 官方应用图标（512×512，取自 Trae 官方公开应用图标，与 trae.cn / trae.ai 当前 favicon 标识一致），通过 `registry-entry.json` 的 `icon` 字段用于插件目录展示，并以同一张图的 `data:image/png;base64` 写入 `package.json` 的 `magpie.icon` 作为 magpie 运行时插件图标，以表明本插件接入的是 Trae 服务。该图标的相关权利归其权利人所有。

@@ -9,11 +9,11 @@ This repository is the public source and distribution point for the community-en
 - **License:** MIT. `LICENSE` contains the full MIT text and the copyright notice `Copyright (c) 2026 magpie-community contributors`. The Trae CN implementation also adapts or references code and protocol details from several MIT-licensed third-party projects (`shuishuipingan/trae2api-hub`, `dingminhua/dsh-connect-trae`, `luckymiaow/trae-mate`, `iJetLi/dsh-providers-hub`, `wangqi233/trae2api`, `autumnsentiment/Trae2api-cn`); their notices and license texts are reproduced in `THIRD_PARTY_NOTICES.md`.
 - Upstream names and package identifiers are attribution only; this repository is not affiliated with, maintained by, or published by the upstream projects.
 
-## Current release (r2)
+## Current release (20261230-r2)
 
-- Package: `magpie-trae-auth`, version `0.2.93-nas.20261226-r2`.
-- Functional change from r1: `magpie.icon` was removed from the `magpie` field in `package.json`; magpie therefore falls back to its default plugin icon. The runtime code (`index.mjs`, `agentv3.mjs`, `agentv5.mjs`, `opencode.mjs`, `opencode2.mjs`) is unchanged from r1.
-- `assets/icon.svg` is retained only as the README header logo, not as the runtime plugin icon.
+- Package: `magpie-trae-auth`, version `0.2.93-nas.20261230-r2`.
+- `magpie.icon` is set to the `data:image/png;base64` form of `assets/trae-icon.png` (the same file `registry-entry.json` points at), so magpie shows the Trae icon for the installed plugin just like the plugin directory does.
+- Runtime code is unchanged from `0.2.93-nas.20261230-r1`: Trae CN chats go through `create_agent_task` (`v5bridge.mjs`, `agent_template.json`, `agentv3.mjs`) and client tools come back as OpenAI `tool_calls`.
 
 ## Changes and retained behaviour
 

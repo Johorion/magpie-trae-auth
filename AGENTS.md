@@ -23,7 +23,8 @@ node --check index.mjs    # 插件主文件语法检查（npm run check 也会�
 | `agentv3.mjs` | Trae CN agent-v3 任务通道（请求体加密、图片上传、按 `task.session_id` 计费） |
 | `agentv5.mjs` | Trae CN v5 generate 第三通道（明文 JSON、工具 capabilities、内部加载器续跑） |
 | `opencode.mjs` / `opencode2.mjs` | OpenCode 1.x / 2.x 入口 |
-| `assets/icon.svg` | README 顶部 LOGO；r2 起不写入 `magpie.icon`，运行时沿用 magpie 默认插件图标 |
+| `assets/icon.svg` | README 顶部 LOGO（仅文档展示） |
+| `assets/trae-icon.png` | 官方 Trae 应用图标（512×512），`magpie.icon` 的 data URI 来源，同时供 `registry-entry.json` 的 `icon` |
 | `docs/protocol.md` | 端点、模型表、credits/outlasts、错误 |
 | `scripts/` | `check.mjs`、`doctor.mjs`、`probe-live.mjs` |
 | `tests/` | 离线测试：公开模型表、上下文与 tag、回显归一、credits/outlasts、v5 通道、登录方式与请求头兼容面（`nas-compat.test.mjs`） |
@@ -41,5 +42,5 @@ node --check index.mjs    # 插件主文件语法检查（npm run check 也会�
 8. **outlasts 照来源规则**：`credits()` 里 `Math.max(0, Math.min(dated - lapsing, limit - used))`，无截止时间的包不计入；不要改回会把无截止时间包计入的旧算法。
 9. **Trae Global 不动**：模型表与行为不精简、不改名；本地只看 `site.id === "trae-cn"` 的分支。agent-v3（图片上传、按 `task.session_id` 计费）与 v5 通道照来源保留。`importEntriesIn` / `importTraeAccounts` / `IMPORT_FROM` 只在 `_internal` 里留作内部导出，不接回 `auth`。
 10. **安装与同步**：本仓库就是安装源（`magpie plugin add github:Johorion/magpie-trae-auth`，或在克隆目录执行 `magpie plugin add <本仓库目录>`）。发布流程：升 `package.json` 的 `version`（当前 `check.mjs` 要求形如 `0.2.93-nas.<YYYYMMDD>-r<n>`）并更新 `CHANGELOG.md` → 跑 `npm test` 与 `npm run check` → 提交并 push 到 GitHub → 在 `magpie-eggs` 仓库运行 `npm run data`，只提交 `public/data` 下的产物（推送前先 `git pull --rebase`，不改站点源码）。改动过登录面或请求头时，再用 `node --test tests/nas-compat.test.mjs` 核对兼容面。
-11. **图标不覆盖**：`package.json` 的 `magpie` 字段不写 `icon`（r2 起），让 magpie 安装列表的插件行沿用 magpie 默认图标；`assets/icon.svg` 只供 README 展示。重新加回 `magpie.icon` 会覆盖默认图标，`npm run check` 与 `npm run doctor` 都会报出。
+11. **图标**：`package.json` 的 `magpie.icon` 必须是与 `assets/trae-icon.png` 同图的 `data:image/png;base64` 图标（安装后 magpie 插件行显示 Trae 图标，与 magpie-eggs 目录一致）；`registry-entry.json` 的 `icon` 仍指向 `assets/trae-icon.png`；`assets/icon.svg` 只供 README 展示。`npm run check` 会校验 `magpie.icon` 的 data URI 形状。
 12. **本地客户端只读且仅限签到**：`clientDevice()` / `clientProfiles()` / `clientAuth()` 只用于 Trae CN 签到时对齐本机 `Trae CN` / `TRAE SOLO CN` / `trae-cn` 的 `User/globalStorage/storage.json`，只提取 `userId` 与对应 `deviceId`。不得保存、使用或上传客户端 token，不得写回客户端文件，不得让它参与登录、续期或额度读取，也不要扩大扫描范围；相关事实必须与 README「本地客户端读取与隐私」及 NOTICE 保持一致。

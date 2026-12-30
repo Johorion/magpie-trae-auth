@@ -113,9 +113,8 @@ test("encDevice / cleanModel match the verified encoding helpers", () => {
   assert.equal(_internal.encDevice(_internal.cleanModel(cn.brand)), encodeURIComponent(cn.brand))
 })
 
-test("plugin manifest keeps the default icon: no magpie.icon override", () => {
+test("plugin manifest carries the Trae icon as magpie.icon (data URI, same as other magpie plugins)", () => {
   const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"))
-  assert.equal("icon" in (pkg.magpie ?? {}), false)
-  assert.equal(pkg.magpie?.icon, undefined)
+  assert.match(String(pkg.magpie?.icon ?? ""), /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/)
   assert.equal(pkg.magpie?.maxConcurrency, 3)
 })

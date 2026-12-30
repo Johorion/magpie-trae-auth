@@ -23,7 +23,7 @@ if (pkg.type !== "module") fail("type 必须是 module")
 if (pkg.author !== "Zey0829") fail(`author=${pkg.author}`)
 if (!pkg.repository?.url?.includes("Johorion/magpie-trae-auth")) fail("repository 不指向本仓库")
 if (pkg.magpie?.name !== "Trae") fail(`magpie.name=${pkg.magpie?.name}`)
-if (pkg.magpie && "icon" in pkg.magpie) fail("magpie.icon 应移除：运行时沿用 magpie 默认插件图标")
+if (!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(String(pkg.magpie?.icon ?? ""))) fail("magpie.icon 应是 assets/trae-icon.png 的 data:image/png;base64 图标（安装后 magpie 插件行显示 Trae 图标）")
 for (const s of ["test", "check", "doctor", "probe"]) if (!pkg.scripts?.[s]) fail(`缺 scripts.${s}`)
 
 const mustFiles = [
